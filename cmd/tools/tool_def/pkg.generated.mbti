@@ -41,6 +41,8 @@ pub fn mvm_home() -> String raise
 
 pub fn mvm_npm_pkg_home() -> String raise
 
+pub fn parse_tool_list(String, (String) -> String) -> Array[Tool]
+
 pub async fn read_cache_file_content(String) -> String?
 
 pub async fn remove_global_config(Tool) -> String

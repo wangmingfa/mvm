@@ -185,6 +185,34 @@ pub async fn save_global_config(config : GlobalConfig) -> String {
 }
 
 ///|
+/// 解析逗号分隔的工具名字符串为工具列表
+/// 不支持的工具名通过 warn_message 生成警告文案后被忽略
+pub fn parse_tool_list(
+  str : String,
+  warn_message : (String) -> String,
+) -> Array[Tool] {
+  if str.is_blank() {
+    return []
+  }
+  str
+  .split(",")
+  .filter(v => !v.is_blank())
+  .map(v => {
+    let trimmed = v.trim().to_owned()
+    match Tool::from_string_with_option_result(trimmed) {
+      Some(tool) => Some(tool)
+      None => {
+        @log.warn(warn_message(trimmed))
+        None
+      }
+    }
+  })
+  .filter(v => v is Some(_))
+  .map(v => v.unwrap())
+  .to_array()
+}
+
+///|
 /// 获取当前被 mvm 管理的工具列表
 /// managed_tools 为 None 时返回所有工具（向后兼容）
 /// managed_tools 为 Some("") 时返回空列表
@@ -193,31 +221,12 @@ pub fn get_managed_tools(global_config : GlobalConfig) -> Array[Tool] {
   match global_config.managed_tools {
     None => Tool::all_tools()
     Some(str) =>
-      if str.is_blank() {
-        []
-      } else {
-        str
-        .split(",")
-        .filter(v => !v.is_blank())
-        .map(v => {
-          let trimmed = v.trim().to_owned()
-          match Tool::from_string_with_option_result(trimmed) {
-            Some(tool) => Some(tool)
-            None => {
-              @log.warn(
-                @i18n.t("error.managed_tools_unsupported", args={
-                  "names": trimmed,
-                  "tools": Tool::all_tools().map(t => t.to_string()).join(", "),
-                }),
-              )
-              None
-            }
-          }
+      parse_tool_list(str, name => {
+        @i18n.t("error.managed_tools_unsupported", args={
+          "names": name,
+          "tools": Tool::all_tools().map(t => t.to_string()).join(", "),
         })
-        .filter(v => v is Some(_))
-        .map(v => v.unwrap())
-        .to_array()
-      }
+      })
   }
 }
 

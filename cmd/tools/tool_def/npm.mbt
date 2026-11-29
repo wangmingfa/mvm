@@ -322,13 +322,13 @@ async fn collect_all_available_cmds() -> @set.Set[String] {
             cmd_name,
             _cmd_path,
           ) {
-            available_cmds.add(cmd_name)
+            available_cmds.insert(cmd_name)
           })
         }
       } else {
         let pkg_json_path = @fs_ext.join_path(lib_path, "package.json")
         walk_pkg_bins(pkg_json_path, lib_name, fn(cmd_name, _cmd_path) {
-          available_cmds.add(cmd_name)
+          available_cmds.insert(cmd_name)
         })
       }
     }

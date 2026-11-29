@@ -65,28 +65,10 @@ async fn run_setup(use_prefix : Bool, tools : String?) -> CommandResult {
       interactive_select_tools()
     Some("all") => Tool::all_tools()
     Some(value) =>
-      if value.is_blank() {
-        []
-      } else {
-        value
-        .split(",")
-        .filter(v => !v.is_blank())
-        .map(v => {
-          let trimmed = v.trim().to_owned()
-          match Tool::from_string_with_option_result(trimmed) {
-            Some(tool) => Some(tool)
-            None => {
-              @log.warn(
-                "setup --tools 中包含不支持的工具名：\{trimmed}",
-              )
-              None
-            }
-          }
-        })
-        .filter(v => v is Some(_))
-        .map(v => v.unwrap())
-        .to_array()
-      }
+      // 解析工具列表，不支持的工具名给出警告并忽略
+      @tool_def.parse_tool_list(value, name => {
+        "setup --tools 中包含不支持的工具名：\{name}"
+      })
   }
   // 保存 managed_tools 到 GlobalConfig
   let managed_tools_str = managed_tools.map(t => t.to_string()).join(",")

@@ -241,7 +241,7 @@ pub async fn run_with_output(
         let (bytes, str) = gbk_to_utf8(b)
         @stdio.print(str)
         @stdio.flush_stdout()
-        buffer.write_bytes(bytes)
+        buffer.write_bytesview(bytes)
       }
       buffer.contents()
     })
