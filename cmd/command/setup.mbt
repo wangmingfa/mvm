@@ -229,7 +229,11 @@ priv enum ShellConfig {
 fn detect_shell_config() -> ShellConfig {
   let shell = @env.get_env_var("SHELL").unwrap_or("")
   let home = @env.get_env_var("HOME").unwrap_or("")
-  if shell.contains("zsh") {
+  // fish / nushell 作为嵌套子 shell 启动时 $SHELL 不会改变，
+  // 优先用它们自身导出的版本环境变量判断
+  if @env.get_env_var("FISH_VERSION") is Some(_) || shell.contains("fish") {
+    ShellConfig::Fish(@fs_ext.join_path(home, ".config/fish/conf.d/mvm.fish"))
+  } else if shell.contains("zsh") {
     ShellConfig::Posix(@fs_ext.join_path(home, ".zshrc"))
   } else if shell.contains("bash") {
     let profile = match @os.get_os_name() {
@@ -237,9 +241,6 @@ fn detect_shell_config() -> ShellConfig {
       _ => @fs_ext.join_path(home, ".bashrc")
     }
     ShellConfig::Posix(profile)
-  } else if shell.contains("fish") {
-    // fish 不读取 ~/.profile，使用独立的 conf.d 目录
-    ShellConfig::Fish(@fs_ext.join_path(home, ".config/fish/conf.d/mvm.fish"))
   } else if shell.contains("nushell") || shell.has_suffix("/nu") {
     ShellConfig::NuShell(@fs_ext.join_path(home, ".config/nushell/env.nu"))
   } else if shell.contains("tcsh") {
