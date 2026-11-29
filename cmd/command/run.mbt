@@ -23,6 +23,7 @@ pub async fn run(command : Command) -> CommandResult {
       Upgrade(version, reinstall) => run_upgrade(version, reinstall)
       UpgradeList => run_upgrade_list()
       Setup(use_prefix, tools) => run_setup(use_prefix, tools)
+      SelfUninstall(force) => run_self_uninstall(force)
       Install(tool, version, skip_verify, no_cache) =>
         run_install(tool, version, skip_verify, no_cache)
       Pin(tool, version) => run_pin(tool, version)

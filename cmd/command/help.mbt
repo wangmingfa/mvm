@@ -22,6 +22,7 @@ fn run_help() -> CommandResult {
     ("run", @i18n.t("help.cmd_run"), "mvm run node@18 -- node -v"),
     ("unuse", @i18n.t("help.cmd_unuse"), "mvm unuse node"),
     ("setup", @i18n.t("help.cmd_setup"), "mvm setup [-p]"),
+    ("self-uninstall", @i18n.t("help.cmd_self_uninstall"), "mvm self-uninstall"),
     (
       "upgrade",
       @i18n.t("help.cmd_upgrade"),

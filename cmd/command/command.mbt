@@ -6,6 +6,7 @@ pub(all) enum Command {
   Upgrade(String?, Bool) // 可指定升级目标版本号，None 表示升级到最新版；Bool 为是否重新安装当前版本
   UpgradeList // 查询所有可用的 mvm 版本
   Setup(Bool, String?) // Bool: 是否使用前缀；String?: 指定管理的工具列表（"all" 或逗号分隔，None 表示交互选择）
+  SelfUninstall(Bool) // Bool: 是否跳过确认（--force）
   Install(Tool, String?, Bool, Bool) // 第一个 Bool 为是否跳过 SHA256 校验，第二个 Bool 为是否不使用缓存
   Pin(Tool, String)
   Use(Tool, String?)
@@ -35,6 +36,7 @@ pub impl Show for Command with fn to_string(s) {
     UpgradeList => "UpgradeList"
     Setup(use_prefix, tools) =>
       "Setup(\{use_prefix}, \{@utils.option_to_string(tools)})"
+    SelfUninstall(force) => "SelfUninstall(\{force})"
     Install(tool, version, skip_verify, no_cache) =>
       "Install(\{tool.to_string()}, \{@utils.option_to_string(version)}, skip_verify=\{skip_verify}, no_cache=\{no_cache})"
     Pin(tool, version) => "Pin(\{tool.to_string()}, \{version})"
@@ -245,6 +247,9 @@ pub fn get_command(argv : ArrayView[String]) -> Command raise {
       Setup(use_prefix, tools)
     }
     ["pin", options] => parse_with_version("pin", options)
+    ["self-uninstall"] => SelfUninstall(false)
+    ["self-uninstall", "--force"] | ["self-uninstall", "-f"] =>
+      SelfUninstall(true)
     ["use", options] => parse_with_version("use", options)
     ["unuse"] =>
       // 请指定要移除的工具

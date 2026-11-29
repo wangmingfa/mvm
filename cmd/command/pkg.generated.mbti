@@ -21,6 +21,7 @@ pub(all) enum Command {
   Upgrade(String?, Bool)
   UpgradeList
   Setup(Bool, String?)
+  SelfUninstall(Bool)
   Install(@tool_def.Tool, String?, Bool, Bool)
   Pin(@tool_def.Tool, String)
   Use(@tool_def.Tool, String?)

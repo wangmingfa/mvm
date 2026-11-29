@@ -18,6 +18,7 @@ pub let zh_dict : Map[String, String] = {
   "help.cmd_run": "临时运行指定版本",
   "help.cmd_unuse": "移除全局版本设置",
   "help.cmd_setup": "初始化工具脚本和PATH",
+  "help.cmd_self_uninstall": "彻底卸载 mvm 自身",
   "help.cmd_upgrade": "升级 mvm 自身",
   "help.cmd_cache_clean": "清理缓存",
   "help.cmd_config": "查看/设置配置",
@@ -178,6 +179,15 @@ pub let zh_dict : Map[String, String] = {
   "setup.path_configured_windows": "已将 PATH 配置写入 Windows 用户环境变量",
   "setup.windows_script_note": "(.ps1 for PowerShell, .cmd for cmd.exe/npm postinstall)",
   "setup.windows_path_hint": "$env:PATH = [Environment]::GetEnvironmentVariable(\"PATH\",\"User\") + \";\" + $env:PATH",
+
+  // === self-uninstall 模块 ===
+  "self_uninstall.will_remove": "将彻底卸载 mvm：{dir}\n  - 所有已安装的工具版本",
+  "self_uninstall.path_note": "  - 各 shell 配置文件中写入的 PATH 行（~/.zshrc、~/.bashrc、~/.profile、fish、nushell 等）",
+  "self_uninstall.confirm_prompt": "确定要彻底卸载 mvm 吗？",
+  "self_uninstall.cancelled": "已取消，mvm 未被修改。",
+  "self_uninstall.need_force": "检测到非交互环境：请添加 --force 参数确认卸载 mvm",
+  "self_uninstall.success": "mvm 已彻底卸载。请打开新终端使 PATH 变更生效。",
+  "self_uninstall.win_locked": "部分文件无法删除（mvm.exe 可能正在运行），退出后请手动删除目录：{dir}",
 
   // === current 模块 ===
   "current.not_set": "(未设置)",

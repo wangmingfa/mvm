@@ -18,6 +18,7 @@ pub let en_dict : Map[String, String] = {
   "help.cmd_run": "Run with a specific version temporarily",
   "help.cmd_unuse": "Remove global version setting",
   "help.cmd_setup": "Initialize tool scripts and PATH",
+  "help.cmd_self_uninstall": "Completely uninstall mvm itself",
   "help.cmd_upgrade": "Upgrade mvm itself",
   "help.cmd_cache_clean": "Clean cache",
   "help.cmd_config": "View/set configuration",
@@ -178,6 +179,15 @@ pub let en_dict : Map[String, String] = {
   "setup.path_configured_windows": "PATH configuration written to Windows user environment variables",
   "setup.windows_script_note": "(.ps1 for PowerShell, .cmd for cmd.exe/npm postinstall)",
   "setup.windows_path_hint": "$env:PATH = [Environment]::GetEnvironmentVariable(\"PATH\",\"User\") + \";\" + $env:PATH",
+
+  // === self-uninstall 模块 ===
+  "self_uninstall.will_remove": "mvm will be completely removed: {dir}\n  - All installed tool versions",
+  "self_uninstall.path_note": "  - PATH entries written to shell config files (~/.zshrc, ~/.bashrc, ~/.profile, fish, nushell, etc.)",
+  "self_uninstall.confirm_prompt": "Are you sure you want to completely uninstall mvm?",
+  "self_uninstall.cancelled": "Cancelled. mvm remains installed.",
+  "self_uninstall.need_force": "Non-interactive environment detected: add --force to confirm uninstalling mvm",
+  "self_uninstall.success": "mvm has been completely uninstalled. Open a new terminal for PATH changes to take effect.",
+  "self_uninstall.win_locked": "Some files could not be deleted (mvm.exe may be in use). Please delete the directory manually after exiting: {dir}",
 
   // === current 模块 ===
   "current.not_set": "(not set)",
