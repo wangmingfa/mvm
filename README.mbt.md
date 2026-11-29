@@ -14,13 +14,13 @@ mvm 是一款现代化的多语言版本管理工具，支持 Node.js、Bun、Zi
 
 **macOS / Linux**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wangmingfa/mvm/main/install.sh | bash -s -- --online
+curl -fsSL https://raw.githubusercontent.com/wangmingfa/mvm/main/scripts/install.sh | bash -s -- --online
 ```
 
 **Windows（PowerShell）**
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/wangmingfa/mvm/main/install.ps1))) --online
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/wangmingfa/mvm/main/scripts/install.ps1))) --online
 ```
 
 > **提示：** 如果脚本执行时遇到中文乱码导致报错，请按照 [此文档](https://wangmingfa.github.io/docs/#/windows/powershell/garbled-text) 进行操作。
