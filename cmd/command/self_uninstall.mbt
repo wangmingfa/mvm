@@ -114,26 +114,3 @@ async fn remove_path_entries_windows(
   ])
   let _ = @fs_ext.remove_if_exists(temp_script)
 }
-
-///|
-/// 过滤掉包含任一给定子串的行，返回新内容
-fn filter_lines_not_containing(
-  content : String,
-  entries : Array[String],
-) -> String {
-  let kept : Array[String] = []
-  for line in content.split("\n") {
-    let line = line.to_owned()
-    let mut matched = false
-    for entry in entries {
-      if entry != "" && line.contains(entry) {
-        matched = true
-        break
-      }
-    }
-    if !matched {
-      kept.push(line)
-    }
-  }
-  kept.join("\n")
-}
