@@ -212,40 +212,77 @@ async fn setup_unix(
 }
 
 ///|
-fn detect_shell_profile() -> String {
+/// Shell 配置类型：不同 shell 的 PATH 配置语法与配置文件均不同
+priv enum ShellConfig {
+  /// POSIX 风格（zsh / bash / ksh / sh / dash），export 语法
+  Posix(String)
+  /// tcsh / csh，setenv 语法
+  Csh(String)
+  /// fish，fish_add_path 语法（写入 conf.d/mvm.fish）
+  Fish(String)
+  /// nushell，$env.PATH prepend 语法
+  NuShell(String)
+}
+
+///|
+/// 根据 $SHELL 检测 shell 类型及其配置文件路径
+fn detect_shell_config() -> ShellConfig {
   let shell = @env.get_env_var("SHELL").unwrap_or("")
   let home = @env.get_env_var("HOME").unwrap_or("")
   if shell.contains("zsh") {
-    @fs_ext.join_path(home, ".zshrc")
+    ShellConfig::Posix(@fs_ext.join_path(home, ".zshrc"))
   } else if shell.contains("bash") {
-    match @os.get_os_name() {
+    let profile = match @os.get_os_name() {
       MacOS => @fs_ext.join_path(home, ".bash_profile")
       _ => @fs_ext.join_path(home, ".bashrc")
     }
+    ShellConfig::Posix(profile)
+  } else if shell.contains("fish") {
+    // fish 不读取 ~/.profile，使用独立的 conf.d 目录
+    ShellConfig::Fish(@fs_ext.join_path(home, ".config/fish/conf.d/mvm.fish"))
+  } else if shell.contains("nushell") || shell.has_suffix("/nu") {
+    ShellConfig::NuShell(@fs_ext.join_path(home, ".config/nushell/env.nu"))
+  } else if shell.contains("tcsh") {
+    ShellConfig::Csh(@fs_ext.join_path(home, ".tcshrc"))
+  } else if shell.contains("csh") {
+    ShellConfig::Csh(@fs_ext.join_path(home, ".cshrc"))
   } else {
-    @fs_ext.join_path(home, ".profile")
+    ShellConfig::Posix(@fs_ext.join_path(home, ".profile"))
   }
 }
 
 ///|
-async fn configure_path_unix(bin_dir : String, npm_dir : String) -> Unit {
-  let profile_path = detect_shell_profile()
+/// 提取配置文件路径（用于成功提示中的 source 命令）
+fn shell_config_path(config : ShellConfig) -> String {
+  match config {
+    ShellConfig::Posix(path) => path
+    ShellConfig::Csh(path) => path
+    ShellConfig::Fish(path) => path
+    ShellConfig::NuShell(path) => path
+  }
+}
+
+///|
+fn detect_shell_profile() -> String {
+  shell_config_path(detect_shell_config())
+}
+
+///|
+/// 读取 shell 配置文件内容，不存在则创建空文件
+async fn read_or_create_profile(profile_path : String) -> String {
   if !@fs.exists(profile_path) {
     @fs.write_file(profile_path, "", create_mode=CreateOrTruncate)
   }
-  let content = @fs.read_file(profile_path).text()
+  @fs.read_file(profile_path).text()
+}
 
-  let entries = [bin_dir, npm_dir]
-  let mut new_lines = ""
-  for entry in entries {
-    // 检查是否已存在 PATH 配置（两种模式：开头或中间）
-    let pattern1 = "export PATH=\"\{entry}:"
-    let pattern2 = ":\{entry}:"
-    if !content.contains(pattern1) && !content.contains(pattern2) {
-      new_lines += "\nexport PATH=\"\{entry}:$PATH\""
-    }
-  }
-
+///|
+/// 将新增行追加到配置文件并输出结果提示
+async fn append_shell_profile(
+  profile_path : String,
+  content : String,
+  new_lines : String,
+) -> Unit {
   if new_lines != "" {
     let new_content = content + new_lines + "\n"
     @fs.write_file(profile_path, new_content, create_mode=CreateOrTruncate)
@@ -256,6 +293,59 @@ async fn configure_path_unix(bin_dir : String, npm_dir : String) -> Unit {
     @log.info(
       @i18n.t("setup.path_already_configured", args={ "path": profile_path }),
     )
+  }
+}
+
+///|
+async fn configure_path_unix(bin_dir : String, npm_dir : String) -> Unit {
+  let entries = [bin_dir, npm_dir]
+  match detect_shell_config() {
+    ShellConfig::Posix(profile_path) => {
+      let content = read_or_create_profile(profile_path)
+      let mut new_lines = ""
+      for entry in entries {
+        // 检查是否已存在 PATH 配置（两种模式：开头或中间）
+        let pattern1 = "export PATH=\"\{entry}:"
+        let pattern2 = ":\{entry}:"
+        if !content.contains(pattern1) && !content.contains(pattern2) {
+          new_lines += "\nexport PATH=\"\{entry}:$PATH\""
+        }
+      }
+      append_shell_profile(profile_path, content, new_lines)
+    }
+    ShellConfig::Csh(profile_path) => {
+      let content = read_or_create_profile(profile_path)
+      let mut new_lines = ""
+      for entry in entries {
+        if !content.contains(entry) {
+          new_lines += "\nsetenv PATH \"\{entry}:$PATH\""
+        }
+      }
+      append_shell_profile(profile_path, content, new_lines)
+    }
+    ShellConfig::Fish(config_path) => {
+      // conf.d 目录可能不存在，先确保目录存在
+      let home = @env.get_env_var("HOME").unwrap_or("")
+      @fs_ext.ensure_dir(@fs_ext.join_path(home, ".config/fish/conf.d"))
+      let content = read_or_create_profile(config_path)
+      let mut new_lines = ""
+      for entry in entries {
+        if !content.contains(entry) {
+          new_lines += "\nfish_add_path \"\{entry}\""
+        }
+      }
+      append_shell_profile(config_path, content, new_lines)
+    }
+    ShellConfig::NuShell(config_path) => {
+      let content = read_or_create_profile(config_path)
+      let mut new_lines = ""
+      for entry in entries {
+        if !content.contains(entry) {
+          new_lines += "\n$env.PATH = ($env.PATH | prepend \"\{entry}\")"
+        }
+      }
+      append_shell_profile(config_path, content, new_lines)
+    }
   }
 }
 
